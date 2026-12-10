@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es" data-platform="bsa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chequeo cuántico de Bitcoin — BSA</title>
+<meta name="description" content="Descubre si la clave pública de tu bitcoin ya está a la vista y qué hacer, sin escribir ninguna dirección. Practica en una billetera simulada con diagramas de entradas y salidas, para Sparrow, Trezor Suite y Ledger Wallet.">
+<link rel="canonical" href="https://bitcoinsovereign.academy/chequeo-cuantico">
+<meta name="theme-color" content="#FF7A00">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bitcoin Sovereign Academy">
+<meta property="og:locale" content="es_419">
+<meta property="og:title" content="¿La clave pública de tu bitcoin ya está a la vista?">
+<meta property="og:description" content="Descubre si la clave pública de tu bitcoin ya está a la vista y qué hacer, sin escribir ninguna dirección. Practica en una billetera simulada con diagramas de entradas y salidas, para Sparrow, Trezor Suite y Ledger Wallet.">
+<meta property="og:url" content="https://bitcoinsovereign.academy/chequeo-cuantico">
+<meta property="og:image" content="https://bitcoinsovereign.academy/chequeo-cuantico/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chequeo cuántico de Bitcoin: diagrama de una transacción con la clave pública expuesta en naranja y oculta en verde.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="¿La clave pública de tu bitcoin ya está a la vista?">
+<meta name="twitter:description" content="Descubre si la clave pública de tu bitcoin ya está a la vista y qué hacer, sin escribir ninguna dirección. Practica en una billetera simulada con diagramas de entradas y salidas, para Sparrow, Trezor Suite y Ledger Wallet.">
+<meta name="twitter:image" content="https://bitcoinsovereign.academy/chequeo-cuantico/og.png">
+<meta name="claude:search" content="Aplicación en español para saber si la clave pública de una dirección de Bitcoin ya está expuesta ante un futuro ataque cuántico. Se responden tres preguntas sin escribir ninguna dirección, se elige un escenario de principiante y se practica en una billetera simulada con los menús de Sparrow, Trezor Suite o Ledger Wallet, con diagramas de entradas y salidas. Incluye conceptos visuales (moneda, cambio, comisión, xpub, archivo de la billetera) y una lista de pasos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+/* Plan: colores de bitcoinsovereign.academy (tema oscuro único); naranja = clave pública visible, verde = clave pública oculta */
+:root{color-scheme:dark;--bg:#16181C;--surface:#1F2024;--sunk:#272930;--ink:#F7F7F2;--muted:#B8B8B0;--line:#2D2F35;--hot:#FF8A00;--hot-bg:rgba(255,122,0,.12);--cool:#8CC63F;--cool-bg:rgba(140,198,63,.12);--brand:#FF7A00;--yellow:#FFD400;--grad:linear-gradient(135deg,#FF7A00 0%,#FF9A00 45%,#FFD400 100%);--display:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+a{color:var(--hot)}a:hover{color:var(--yellow)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.card{background:var(--surface);border:1px solid rgba(255,122,0,.24);border-left:3px solid var(--brand);border-radius:8px;padding:20px}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.hot{background:var(--hot);color:var(--bg)}
+.pill.cool{border:1px solid var(--cool);color:var(--cool)}
+section{scroll-margin-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.bsa-bar{max-width:980px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.bsa-bar a.home{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.bsa-bar a.home .mark{width:26px;height:26px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800;color:#0C0D0F;letter-spacing:0;font-size:15px}
+</style>
+</head>
+<body>
+<nav class="bsa-bar" aria-label="Bitcoin Sovereign Academy"><a class="home" href="/"><span class="mark" aria-hidden="true">B</span>Bitcoin Sovereign Academy</a></nav>
+
+<style>
+.top{padding:28px 0 16px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--hot)}
+.top h1{font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:-.01em;margin:8px 0}
+.top p{margin:0;max-width:62ch;color:var(--muted);font-size:18px}
+.top .calm{margin-top:12px;padding:12px 14px;border-radius:4px;background:var(--cool-bg);color:var(--ink);font-size:16px}
+.nav{position:sticky;top:0;z-index:5;background:rgba(11,11,11,.94);border-bottom:1px solid rgba(255,122,0,.18)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.nav a{flex:0 0 auto;padding:8px 12px;border-radius:4px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+.nav a:hover{background:var(--sunk);color:var(--hot)}
+main{display:flex;flex-direction:column;gap:28px;padding:24px 0 40px}
+.sec-head{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.sec-head h2{font-size:26px}
+</style>
+<header class="top"><div class="wrap">
+<div class="eyebrow">Quantum + IA + Bitcoin · Última revisión: 10 de diciembre de 2026</div>
+<h1>¿La clave pública de tu bitcoin ya está a la vista?</h1>
+<p>Responde tres preguntas, practica en una billetera simulada y marca lo que ya hiciste. No se pide ninguna dirección, xpub ni semilla.</p>
+<p class="calm"><strong>La clave pública no es tu clave privada ni tu semilla.</strong> Que se vea no permite a nadie gastar tu bitcoin hoy. El riesgo es a futuro: una computadora cuántica capaz de calcular la clave privada a partir de la pública, que todavía no existe.</p>
+</div></header>
+<nav class="nav" aria-label="Secciones"><div class="wrap">
+<a href="#diagnostico">1 · Diagnóstico</a><a href="#simulador">2 · Simulador</a><a href="#conceptos">3 · Conceptos</a><a href="#checklist">4 · Lista de pasos</a><a href="#contexto">5 · Contexto</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+.dx{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:761px){.verdict{position:sticky;top:72px}}
+@media (max-width:760px){.dx{grid-template-columns:minmax(0,1fr)}}
+.dx fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+.dx legend{font-weight:600;padding:0;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer;font-weight:500}
+.opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opts label:has(input:checked){border-color:transparent;background:var(--grad);color:#000}
+.opts label:has(input:focus-visible){outline:3px solid var(--cool);outline-offset:2px}
+.explain{margin-top:12px;padding:12px;border-radius:4px;background:var(--sunk);font-size:14px;display:flex;flex-direction:column;gap:10px}
+.explain p{margin:0}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.mini{grid-template-columns:minmax(0,1fr)}}
+.mini>div{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
+.coins{display:flex;flex-wrap:wrap;gap:6px}
+.coin{padding:1px 8px;border-radius:6px;border:1px solid var(--cool);color:var(--cool);font:500 13px var(--mono)}
+.coin.gone{border-color:var(--line);color:var(--muted);text-decoration:line-through}
+.verdict{display:flex;flex-direction:column;gap:10px;border-radius:8px;padding:20px;border:2px solid var(--line);background:var(--surface)}
+.verdict[data-kind="hot"]{border-color:var(--hot);background:var(--hot-bg)}
+.verdict[data-kind="cool"]{border-color:var(--cool);background:var(--cool-bg)}
+.verdict h3{font-size:24px}
+.verdict p{margin:0}
+</style>
+<section id="diagnostico">
+<div class="sec-head"><h2>1 · Diagnóstico</h2><div class="muted">Piensa en una dirección concreta. Las respuestas no salen de tu navegador.</div></div>
+<div class="dx">
+<form class="card" id="dx-form" autocomplete="off">
+<fieldset><legend>¿Con qué empieza la dirección?</legend><div class="opts">
+<label><input type="radio" name="tipo" id="tipo-1" value="1">1…</label>
+<label><input type="radio" name="tipo" id="tipo-3" value="3">3…</label>
+<label><input type="radio" name="tipo" id="tipo-q" value="q" checked>bc1q…</label>
+<label><input type="radio" name="tipo" id="tipo-p" value="p">bc1p…</label>
+<label><input type="radio" name="tipo" id="tipo-ns" value="ns">No sé</label>
+</div></fieldset>
+<fieldset><legend>¿Alguna vez enviaste bitcoin desde ella?</legend><div class="opts">
+<label><input type="radio" name="gasto" id="gasto-si" value="si" checked>Sí</label>
+<label><input type="radio" name="gasto" id="gasto-no" value="no">No</label>
+<label><input type="radio" name="gasto" id="gasto-ns" value="ns">No sé</label>
+</div></fieldset>
+<fieldset style="margin-bottom:0"><legend>¿Todavía tiene saldo?</legend><div class="opts">
+<label><input type="radio" name="saldo" id="saldo-si" value="si" checked>Sí</label>
+<label><input type="radio" name="saldo" id="saldo-no" value="no">No</label>
+</div>
+<div class="explain">
+<p><strong>¿Qué significa tener saldo?</strong> Una dirección no tiene un saldo propio: tiene monedas, una por cada pago que recibió. Tiene saldo mientras quede al menos una sin gastar.</p>
+<div class="mini">
+<div><strong>Con saldo</strong><span class="mono">bc1q7…j9w3</span><div class="coins"><span class="coin gone">0.40</span><span class="coin">0.50</span><span class="coin">0.30</span><span class="coin">0.20</span></div><span>Recibió 4 pagos y gastaste 1. Quedan 3 monedas: <strong class="mono">1.00000000</strong></span></div>
+<div><strong>Sin saldo</strong><span class="mono">bc1qm3…p8ha</span><div class="coins"><span class="coin gone">0.08</span></div><span>Recibió 1 pago y ya lo gastaste. Queda: <strong class="mono">0.00000000</strong></span></div>
+</div>
+<p class="muted">En Sparrow lo ves en la columna Value de Addresses, o buscando la dirección en UTXOs. Las dos direcciones del ejemplo están en el <a href="#simulador">simulador</a>.</p>
+</div></fieldset>
+</form>
+<div class="verdict" id="dx-out" data-kind="hot" aria-live="polite">
+<div class="muted" style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Ejemplo. Cambia las respuestas.</div>
+<h3>Clave pública visible</h3>
+<p>Ya gastaste desde esta dirección, así que su clave pública quedó escrita en la cadena.</p>
+<p><strong>Qué hacer:</strong> mueve ese saldo, sin apuro, a una dirección bc1q nueva de tu propia billetera. Practícalo en el <a href="#simulador">simulador</a>. <a href="#por-que-bc1q">¿Por qué bc1q?</a></p>
+</div>
+</div>
+</section>
+
+<style>
+.sim-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.coach{border:2px solid var(--hot);background:var(--hot-bg);border-radius:8px;padding:14px 16px;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.coach p{margin:0;max-width:70ch}
+.coach .step{font-weight:700;font-family:var(--display)}
+.wallet{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);min-height:420px}
+.wtabs{flex:0 0 150px;display:flex;flex-direction:column;gap:2px;padding:8px;background:var(--sunk);border-right:1px solid var(--line)}
+.wtabs button{min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;text-align:left;font-weight:500;cursor:pointer;color:var(--muted)}
+.wtabs button:hover{color:var(--ink)}
+.wtabs button[aria-current="true"]{background:var(--surface);color:var(--hot);font-weight:700}
+.wbody{flex:1 1 auto;min-width:0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.wbody h3{font:600 14px var(--body);color:var(--muted);letter-spacing:.02em}
+.scroll{overflow-x:auto}
+table.w{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+table.w th,table.w td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+table.w thead th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.w .val{text-align:right}
+table.w tr.sel td{background:var(--cool-bg)}
+table.w tr.hotrow td{background:var(--hot-bg)}
+table.w tr.kid td{color:var(--muted)}
+table.w tr.grp th{padding-top:14px;border-bottom:0;font:600 14px var(--body);color:var(--muted)}
+table.w tr.grp td{border-bottom:0}
+table.w tr.cols th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.w td.wrapc{white-space:normal}
+.dup{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:4px;border-radius:50%;border:1.5px solid var(--hot);color:var(--hot);font:700 11px/1 var(--body)}
+.wbody h3+.scroll{margin-top:-4px}
+.simctl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.simctl .chk{flex:1 1 100%}
+.tag{display:inline-block;white-space:nowrap;margin-left:4px;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font:600 12px/1.6 var(--body)}
+.tag.hot{border-color:var(--hot);background:var(--hot);color:var(--bg)}
+.tag.cool{border-color:var(--cool);color:var(--cool)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn[aria-expanded="true"]{border-color:var(--ink)}
+table.w tr.ask td{background:var(--sunk);white-space:normal;color:var(--ink)}
+.ccbox{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:4px;background:var(--sunk)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scr{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:4px;font-size:13px;min-width:0}
+.scr.dev{border:2px solid var(--ink);border-radius:8px;background:var(--sunk)}
+.blocks{font-size:15px;line-height:1.7;word-spacing:4px;overflow-wrap:anywhere}
+.txh,.txd{display:grid;grid-template-columns:minmax(0,1fr) minmax(56px,.7fr) minmax(0,1fr)}
+.txh{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.txd{align-items:center}
+.txcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.txm{text-align:center;text-transform:none;letter-spacing:0}
+.txw{display:block}
+.txw path{fill:var(--muted);fill-opacity:.28}
+.txw .b-own{fill:var(--hot);fill-opacity:.45}
+.txw .b-mine{fill:var(--cool);fill-opacity:.45}
+.txw .b-fee{fill-opacity:.55}
+.txw .hi{fill-opacity:.9}
+.txw .b-node{fill:var(--ink)}
+.tb.hi{border-width:3px;background:var(--cool-bg)}
+#gloss-diag{margin-top:8px}
+.tb{height:72px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:13px;line-height:1.4}
+.tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .tl{font-weight:600;font-size:12px}
+.tb.own{border:2px solid var(--hot)}.tb.own .tl{color:var(--hot)}
+.tb.mine{border:2px solid var(--cool)}.tb.mine .tl{color:var(--cool)}
+.tb.ext,.tb.fee{border-style:dashed}
+.tb.fee{background:transparent}
+.eq{white-space:normal}
+.linkbtn{min-height:32px;padding:0 6px;border:0;background:none;color:var(--cool);text-decoration:underline;cursor:pointer;font:500 13px var(--body)}
+#sim-under .decide{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+#sim-under .decide p{margin:0}
+#sim-under .end{border:2px solid var(--cool);background:var(--cool-bg)}
+#gloss{margin-top:12px}
+.glp{margin-top:8px;padding:10px 12px;border-radius:4px;background:var(--sunk)}
+@media (max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}}
+table.w .spent .val-text{text-decoration:line-through}
+.tw{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:-6px 4px -6px -6px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:14px}
+.tw:hover{background:var(--sunk)}
+table.w td.i1{padding-left:38px}table.w td.i2{padding-left:62px}
+.btn{min-height:44px;padding:0 16px;border-radius:2px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
+.btn.primary{border-color:transparent;background:var(--grad);color:#000}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:5px;flex:1 1 180px;min-width:0;font-size:13px;color:var(--muted);font-weight:600}
+.fld input,.fld select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--ink);font-weight:400;font-size:15px;min-width:0;width:100%}
+.hint{font-size:14px;margin:0}
+.hint.bad{color:var(--hot);font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+.chk input{width:22px;height:22px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--hot)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.flow .box{border:1px solid var(--line);border-radius:4px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+@media (max-width:640px){.wallet{flex-direction:column}.wtabs{flex:0 0 auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.wtabs button{flex:0 0 auto}.flow{grid-template-columns:minmax(0,1fr)}.flow .arrow{transform:rotate(90deg);justify-self:center}table.w{min-width:0}table.w .opt{display:none}table.w th,table.w td{padding:9px 6px}table.w td.i1{padding-left:30px;white-space:normal}table.w td.i2{padding-left:44px;white-space:normal}}
+</style>
+<section id="simulador">
+<div class="sec-head"><h2>2 · Simulador</h2><div class="muted">Elige la situación que más se parece a la tuya y la app que usas. Explora, decide y practica.</div></div>
+<div class="card simctl">
+<label class="fld">Tu situación<select id="sim-scn">
+<option value="exchange" selected>Acabo de retirar del exchange</option>
+<option value="reuse">Retiré varias veces a la misma dirección</option>
+<option value="firstspend">Ya hice un envío</option>
+<option value="taproot">Mi billetera me dio direcciones bc1p</option>
+<option value="historial">Llevo tiempo y tengo varios movimientos</option>
+</select></label>
+<label class="fld">Tu app<select id="sim-app">
+<option value="sparrow" selected>Sparrow</option>
+<option value="trezor">Trezor Suite</option>
+<option value="ledger">Ledger Wallet</option>
+</select></label>
+<label class="chk"><input type="checkbox" id="sim-learn"><span>Mostrar el estado de cada clave pública<br><span class="muted" style="font-size:13px">Apagado: al abrir una dirección, primero adivinas. Encendido: ves de inmediato si su clave pública está visible u oculta, y el informe de la billetera.</span></span></label>
+</div>
+<div class="sim-note"><span class="pill cool">Simulación</span><span class="muted">Datos de ejemplo. Usa los nombres de menú de cada app, no su apariencia, y no mueve fondos.</span></div>
+<div class="coach" id="coach" aria-live="polite"></div>
+<div class="wallet">
+<div class="wtabs" id="wtabs" role="group" aria-label="Pestañas de la billetera"></div>
+<div class="wbody" id="wbody"></div>
+</div>
+<div id="sim-under" aria-live="polite"></div>
+</section>
+
+<style>
+.gtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.gtabs .btn[aria-pressed="true"]{background:var(--grad);color:#000;border-color:transparent}
+.gcard{display:flex;flex-direction:column;gap:12px}
+.gcard h3{font-size:22px}.gcard>p{margin:0;max-width:70ch}
+#gloss-diag{display:flex;flex-direction:column;gap:12px}
+.feebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.feebar div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;font-size:13px}
+.feebar strong{font-size:18px}
+.file{margin:0;padding:12px;border-radius:8px;background:var(--sunk);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.xflow{display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,.6fr) minmax(0,1.2fr);align-items:center}
+.xflow .txw{color:var(--cool)}
+.xflow .txcol{gap:4px}
+.xflow .txw path{fill:none}
+.tb.sm{height:34px;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+</style>
+<section id="conceptos">
+<div class="sec-head"><h2>3 · Conceptos</h2><div class="muted">Seis ideas que aparecen en la guía, cada una con un ejemplo visual.</div></div>
+<div id="gloss"></div>
+</section>
+
+<style>
+.cl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:760px){.cl{grid-template-columns:minmax(0,1fr)}}
+.cl h3{font-size:18px;margin-bottom:6px}
+.prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar{flex:1 1 200px;height:10px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--cool)}
+</style>
+<section id="checklist">
+<div class="sec-head"><h2>4 · Lista de pasos</h2><div class="muted">Tus marcas se guardan solo en este navegador.</div></div>
+<div class="prog"><strong id="cl-count">0 de 9</strong><div class="bar" aria-hidden="true"><i id="cl-bar"></i></div><button class="btn" type="button" id="cl-reset">Borrar marcas</button></div>
+<div class="cl">
+<div class="card"><h3>Qué hacer hoy</h3>
+<label class="chk"><input type="checkbox" id="c1"><span>Revisé desde qué direcciones ya gasté.</span></label>
+<label class="chk"><input type="checkbox" id="c2"><span>Moví, sin apuro, el saldo de esas direcciones a una bc1q nueva.</span></label>
+<label class="chk"><input type="checkbox" id="c3"><span>Uso una dirección nueva para cada cobro.</span></label>
+<label class="chk"><input type="checkbox" id="c4"><span>No comparto mi <a href="#conceptos" data-go="4">xpub</a> ni la pego en páginas web.</span></label>
+<label class="chk"><input type="checkbox" id="c5"><span>Actualizo el firmware solo desde la fuente oficial.</span></label>
+<label class="chk"><input type="checkbox" id="c6"><span>Anoté la futura migración en mi plan de herencia.</span></label>
+</div>
+<div class="card"><h3>Qué respaldar</h3>
+<label class="chk"><input type="checkbox" id="c7"><span>Mi semilla está en papel o metal, nunca en digital.</span></label>
+<label class="chk"><input type="checkbox" id="c8"><span>Mi passphrase está guardada aparte de la semilla.</span></label>
+<label class="chk"><input type="checkbox" id="c9"><span>Tengo guardado el <a href="#conceptos" data-go="5">archivo de mi billetera</a> (descriptor), cifrado o fuera de línea. En multifirma es imprescindible.</span></label>
+<p class="hint muted" style="margin-top:10px">Desconfía de cualquier producto «a prueba de cuántica»: Bitcoin todavía no ofrece esa protección.</p>
+</div>
+</div>
+</section>
+
+<style>
+.ctx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:760px){.ctx{grid-template-columns:minmax(0,1fr)}}
+.ctx h3{font-size:18px;margin-bottom:10px}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0}
+.tl dt{font-weight:700;color:var(--hot);white-space:nowrap}
+.tl dd{margin:0}
+table.k{width:100%;border-collapse:collapse;font-size:15px}
+table.k th,table.k td{padding:9px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+table.k thead th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.k tbody tr:last-child th,table.k tbody tr:last-child td{border-bottom:0}
+.bottom{margin:14px 0 0;padding:12px 14px;border-radius:4px;background:var(--sunk)}
+</style>
+<section id="contexto">
+<div class="sec-head"><h2>5 · Contexto</h2><div class="muted">El estado de la amenaza y qué tipos de dirección exponen la clave pública.</div></div>
+<div class="ctx">
+<div class="card"><h3>Estado actual</h3>
+<p class="hint muted" style="margin:0 0 10px">Última revisión: 10 de diciembre de 2026</p>
+<p style="margin:0">Hoy no se conoce ningún ataque que rompa la criptografía de Bitcoin, y no existe una computadora cuántica capaz de hacerlo. Los desarrolladores trabajan en firmas poscuánticas, pero las propuestas (BIP-360 y BIP-361) siguen en borrador: nada está activado.</p>
+<p class="hint muted" style="margin-top:12px">Fuentes: <a href="https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166">declaración de los desarrolladores</a>, <a href="https://bips.xyz/360">BIP-360</a>.</p>
+</div>
+<div class="card"><h3>¿Qué direcciones exponen la clave?</h3>
+<div class="scroll"><table class="k">
+<thead><tr><th scope="col">Tipo</th><th scope="col">Empieza con</th><th scope="col">Clave pública visible</th></tr></thead>
+<tbody>
+<tr><th scope="row">P2PK (2009–2010)</th><td>Sin dirección</td><td><span class="pill hot">Sí, siempre</span></td></tr>
+<tr><th scope="row">Legacy</th><td>1…</td><td><span class="pill cool">Solo al gastar</span></td></tr>
+<tr><th scope="row">SegWit anidado</th><td>3…</td><td><span class="pill cool">Solo al gastar</span></td></tr>
+<tr><th scope="row">SegWit nativo</th><td>bc1q…</td><td><span class="pill cool">Solo al gastar</span></td></tr>
+<tr><th scope="row">Taproot</th><td>bc1p…</td><td><span class="pill hot">Sí, al recibir</span></td></tr>
+</tbody>
+</table></div>
+<p class="bottom" id="por-que-bc1q" style="scroll-margin-top:72px"><strong>¿Por qué bc1q y no 1… o 3…?</strong> No es por la amenaza cuántica: en los tres tipos, la clave pública solo se ve después de gastar. Se prefiere bc1q porque sus transacciones ocupan menos espacio, así que pagan menos comisión, y porque su formato detecta mejor los errores al copiar una dirección.</p>
+<p class="bottom">Mover monedas reduce la exposición de la clave pública. No mejora tu privacidad.</p>
+</div>
+</div>
+</section>
+
+</main>
+<p class="wrap hint muted" style="padding-bottom:8px">Contenido educativo, no asesoría financiera. Última revisión: 10 de diciembre de 2026.</p>
+<footer style="max-width:72rem;margin:2rem auto 0;padding:1.2rem 1rem;border-top:1px solid rgba(128,128,128,.35);font-size:.8rem;opacity:.85;text-align:center;">© 2026 The Sovereign Academy LLC · Educational content only · Not individualized financial, investment, legal, or tax advice · <a href="https://thesovereign.academy/legal/disclaimer/" style="color:inherit">Disclaimer &amp; Limitations</a></footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function btc(v){return (v/1e8).toFixed(8)}
+
+/* ---------- 1. Diagnóstico ---------- */
+function diagnose(tipo,gasto,saldo){
+  var sim=' Practícalo en el <a href="#simulador">simulador</a>. <a href="#por-que-bc1q">¿Por qué bc1q?</a>',rev=' Practícalo en el <a href="#simulador">simulador</a>.';
+  if(saldo==="no")return{kind:"",title:"Nada que mover",why:"Sin saldo no hay nada en riesgo en esa dirección.",todo:"No la vuelvas a usar para recibir. Usa una dirección nueva para cada cobro."};
+  if(tipo==="ns")return{kind:"",title:"Primero mira el prefijo",why:"El tipo de dirección cambia la respuesta: en bc1p la clave pública se ve desde que recibes; en las demás, solo después de gastar.",todo:"Abre la pestaña Receive o Addresses de tu billetera y mira con qué empieza la dirección."};
+  if(tipo==="p")return{kind:"hot",title:"Clave pública visible",why:"En Taproot la clave pública queda escrita en la cadena desde que recibes, hayas gastado o no.",todo:"Hoy no hay ataque conocido ni urgencia. Si tu prioridad es reducir exposición, mueve el saldo a una dirección bc1q nueva de tu billetera."+sim};
+  if(gasto==="si")return{kind:"hot",title:"Clave pública visible",why:"Ya gastaste desde esta dirección, así que su clave pública quedó escrita en la cadena.",todo:"Mueve ese saldo, sin apuro, a una dirección bc1q nueva de tu propia billetera."+sim};
+  if(gasto==="no")return{kind:"cool",title:"Clave pública oculta",why:"Nunca gastaste desde esta dirección: su clave pública sigue escondida tras un hash.",todo:"No ganas nada moviéndola hoy. Cuando gastes desde ella, no la vuelvas a usar para recibir."};
+  return{kind:"",title:"Hay que revisar",why:"Todo depende de si alguna vez salió una transacción desde esta dirección.",todo:"En Sparrow, abre Addresses y despliega la dirección. Si alguna moneda tiene el monto tachado y debajo dice «Spent by input», ya gastaste desde ella."+rev};
+}
+function val(name){var el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:""}
+var touched=false;
+function renderDx(){
+  var r=diagnose(val("tipo"),val("gasto"),val("saldo")),out=$("dx-out");
+  out.setAttribute("data-kind",r.kind);
+  out.innerHTML=(touched?"":'<div class="muted" style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Ejemplo. Cambia las respuestas.</div>')+"<h3>"+r.title+"</h3><p>"+r.why+"</p><p><strong>Qué hacer:</strong> "+r.todo+"</p>";
+}
+$("dx-form").addEventListener("change",function(){touched=true;renderDx()});
+$("dx-form").addEventListener("submit",function(e){e.preventDefault()});
+
+/* ---------- 2. Simulador ---------- */
+var RATE=4,TODAY="2026-12-10",NOW="12:55";
+var ADDRS={
+  q:{recv:[["r0","bc1q7…j9w3"],["r1","bc1qk4…t2xe"],["r2","bc1qm3…p8ha"],["r3","bc1qx9…d4ke"],["r4","bc1q9m2…a8s7"],["r5","bc1qv8c…3mfl"],["r6","bc1qe2r…w7ny"]],
+     chg:[["c0","bc1qh6…u0pc"],["c1","bc1qt5…r2lz"],["c2","bc1qa7…k5vd"],["c3","bc1qn0…y6ws"]]},
+  p:{recv:[["r0","bc1p8l4…e9jx"],["r1","bc1pz6d…h3wq"],["r2","bc1pu2k…a7mv"],["r3","bc1pf9s…c4ty"],["r4","bc1pw3n…k8rd"]],
+     chg:[["c0","bc1py7h…m2ga"],["c1","bc1pe5t…x6ns"]]}
+};
+var OTHER_ACCT="bc1q4w8…n6ke",TR_NEW="bc1p5d7…x0qz";
+function o(tx,n,addr,v,date,time,sb){return{id:tx+"-"+n,tx:tx,n:n,addr:addr,v:v,date:date,time:time,spentBy:sb||null}}
+var SCN={
+  exchange:{title:"Acabo de retirar del exchange",type:"q",
+    intro:"Hiciste dos retiros, cada uno a una dirección distinta. Nunca has enviado nada.",
+    labels:{"4e02b9c1":"Retiro del exchange","d81f3a66":"Retiro del exchange"},
+    outs:function(){return[o("4e02b9c1",0,"r0",5e6,"2026-11-20","18:04"),o("d81f3a66",1,"r1",3e6,"2026-12-01","09:47")]},
+    endNone:"Tus monedas están en direcciones que solo han recibido, así que sus claves públicas siguen ocultas. Moverlas hoy solo costaría comisión. Lo que importa ahora es el hábito: una dirección nueva para cada cobro."},
+  reuse:{title:"Retiré varias veces a la misma dirección",type:"q",
+    intro:"Guardaste una dirección en el exchange y retiraste tres veces a ella. Nunca has enviado nada.",
+    labels:{"4e02b9c1":"Retiro del exchange","91ac7d30":"Retiro del exchange","d81f3a66":"Retiro del exchange"},
+    outs:function(){return[o("4e02b9c1",0,"r0",2e6,"2026-10-14","20:11"),o("91ac7d30",0,"r0",2e6,"2026-11-03","08:26"),o("d81f3a66",1,"r0",4e6,"2026-12-01","09:47")]},
+    endNone:"Recibir tres veces en la misma dirección no expuso su clave pública: sigue oculta porque nunca gastaste desde ella. Lo que sí hizo fue enlazar tus retiros a la vista de cualquiera. Ojo: el día que gastes una de esas monedas, la clave pública quedará visible también para las otras dos, así que cuando gastes desde esa dirección, vacíala entera. Para el próximo retiro, genera una dirección nueva y cámbiala en el exchange."},
+  firstspend:{title:"Ya hice un envío",type:"q",
+    intro:"Retiraste, le pagaste a un amigo y después volviste a retirar a la misma dirección de siempre.",
+    labels:{"4e02b9c1":"Retiro del exchange","6b3f20e8":"Pago a un amigo","d81f3a66":"Retiro del exchange"},
+    outs:function(){return[o("4e02b9c1",0,"r0",1e7,"2026-10-02","19:30",{tx:"6b3f20e8",n:0,date:"2026-11-05",time:"13:02"}),o("6b3f20e8",1,"c0",6998590,"2026-11-05","13:02"),o("d81f3a66",1,"r0",5e6,"2026-11-28","09:47")]},
+    endNone:""},
+  taproot:{title:"Mi billetera me dio direcciones bc1p",type:"p",
+    intro:"Tu cuenta es Taproot. Hiciste dos retiros a direcciones distintas y nunca has enviado nada.",
+    labels:{"4e02b9c1":"Retiro del exchange","d81f3a66":"Retiro del exchange"},
+    outs:function(){return[o("4e02b9c1",0,"r0",8e6,"2026-11-10","18:04"),o("d81f3a66",1,"r1",4e6,"2026-12-02","09:47")]},
+    endNone:"En Taproot la clave pública se ve desde que recibes, aunque nunca gastes. Hoy no hay ataque conocido ni consenso de que debas moverte, así que quedarte es una opción válida. Si prefieres reducir la exposición, crea una cuenta SegWit (bc1q) y envía allí."},
+  historial:{title:"Llevo tiempo y tengo varios movimientos",type:"q",
+    intro:"Nueve movimientos: cobros, dos pagos con cambio y una dirección que usaste muchas veces.",
+    labels:{"7c1d09ab":"Ahorro","3d91c07e":"Venta laptop","f9e8a1c2":"Pago","a1b2c3d4":"Ahorro","c3d4e5f6":"Ahorro","5a0c77d2":"Pago proveedor","e5f60718":"Ahorro","0b7e22aa":"Cobro cliente","b6aa0142":"Regalo"},
+    outs:function(){return[
+      o("7c1d09ab",0,"r0",4e7,"2025-11-03","09:12",{tx:"f9e8a1c2",n:0,date:"2026-02-10",time:"11:05"}),
+      o("3d91c07e",0,"r2",8e6,"2026-01-18","17:40",{tx:"5a0c77d2",n:0,date:"2026-07-30",time:"14:48"}),
+      o("f9e8a1c2",1,"c0",24998590,"2026-02-10","11:05",{tx:"5a0c77d2",n:1,date:"2026-07-30",time:"14:48"}),
+      o("a1b2c3d4",0,"r0",5e7,"2026-03-14","08:31"),o("c3d4e5f6",1,"r0",3e7,"2026-06-02","19:22"),
+      o("5a0c77d2",1,"c1",12996500,"2026-07-30","14:48"),o("e5f60718",0,"r0",2e7,"2026-09-21","10:03"),
+      o("0b7e22aa",1,"r1",25e6,"2026-10-05","16:17"),o("b6aa0142",0,"r3",5e6,"2026-11-12","12:30")]},
+    endNone:""}
+};
+SCN.historial.ext={"f9e8a1c2":[["bc1qd3x…u7pa",15e6]],"5a0c77d2":[["bc1qz8f…w4mc",2e7]]};SCN.firstspend.ext={"6b3f20e8":[["bc1qd3x…u7pa",3e6]]};
+var APPS={
+  sparrow:{name:"Sparrow",acct:"Mi billetera",tabs:[["txs","Transactions"],["send","Send"],["receive","Receive"],["addresses","Addresses"],["coins","UTXOs"],["details","Settings"]],
+    payto:"Pay to:",amount:"Amount (BTC):",max:"Max",create:"Create Transaction",steps:["Finalize Transaction for Signing","Sign","Broadcast Transaction"],
+    explore:"Abre <strong>Addresses</strong> y despliega las direcciones con la flecha. Un monto tachado es una moneda que ya gastaste. En <strong>Transactions</strong>, cada movimiento tiene su diagrama.",
+    select:"En <strong>UTXOs</strong>, marca las monedas de la dirección con la clave pública visible y pulsa <strong>Send Selected</strong>."},
+  trezor:{name:"Trezor Suite",acct:"Bitcoin #1",tabs:[["txs","Overview"],["send","Send"],["receive","Receive"],["details","Details"],["addresses","Mapa de direcciones"]],
+    payto:"Address",amount:"Amount (BTC)",max:"Send max",create:"Review & send",cc:"Coin control",steps:["Confirmar en el Trezor"],
+    explore:"Trezor Suite no muestra tus direcciones con su historial. Abre cada movimiento en <strong>Overview</strong> para ver su diagrama. Tus monedas están en <strong>Send</strong> › <strong>Coin control</strong>. El <strong>Mapa de direcciones</strong> es una ayuda de esta guía.",
+    select:"En <strong>Send</strong>, pulsa <strong>Coin control</strong> y marca solo las monedas de la dirección con la clave pública visible."},
+  ledger:{name:"Ledger Wallet",acct:"Bitcoin 1",tabs:[["txs","Account"],["send","Send"],["receive","Receive"],["details","Settings"],["addresses","Mapa de direcciones"]],
+    payto:"Recipient address",amount:"Amount (BTC)",max:"Send max",create:"Continue",cc:"Advanced / Network Fees",steps:["Aprobar en el dispositivo"],
+    explore:"Ledger Wallet no muestra tus direcciones con su historial. Abre cada operación en <strong>Account</strong> para ver su diagrama. Tus monedas están en <strong>Send</strong> › <strong>Advanced / Network Fees</strong> › <strong>Coin Control</strong>, solo en la versión de escritorio. El <strong>Mapa de direcciones</strong> es una ayuda de esta guía.",
+    select:"En <strong>Send</strong>, abre <strong>Advanced / Network Fees</strong>, entra en <strong>Coin Control</strong> y marca solo las monedas de la dirección con la clave pública visible."}
+};
+var GLOSS=[
+  ["Moneda (UTXO)","Cada pago que recibiste y todavía no gastaste es una moneda. Tu saldo es la suma de tus monedas. Al gastar, una moneda se usa entera: no se puede partir."],
+  ["Cambio","Si pagas con una moneda mayor que el monto, el resto vuelve a ti, a una dirección nueva de tu propia billetera: la dirección de cambio."],
+  ["Comisión","Lo que pagas a los mineros para que incluyan tu transacción en un bloque. Se calcula por tamaño, no por monto: tamaño en vB × tasa en sat/vB. Cada moneda que gastas agrega unos 68 vB."],
+  ["Clave pública","La que permite a cualquiera comprobar que tu firma es válida. No sirve para gastar. En direcciones 1…, 3… y bc1q está escondida tras un hash hasta que gastas; en bc1p se ve desde que recibes."],
+  ["xpub","La clave pública extendida de tu cuenta. De ella salen todas tus direcciones. Quien la tiene ve tu saldo y todo tu historial, pero no puede gastar."],
+  ["Archivo de la billetera","Un archivo de texto que describe tu billetera con exactitud (el descriptor): tipo de dirección, huella, ruta y xpub. Con él y tu semilla se restaura todo. En multifirma es imprescindible."]
+];
+
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],PRACT=["2f7ac1d9","83e05b4c","c9d14e72","5d60a3fb","e17b942a","0a4c68d5"],SENDTX=["978a4f10","b2e6d073","41fc8a9e","d5073c2b"];
+function sd(date,time){if(date===TODAY)return time;if(date<"2025-12-10")return date.replace(/-/g,"/");return parseInt(date.slice(8),10)+" "+MON[parseInt(date.slice(5,7),10)-1]}
+var S;
+function load(scn,app,learn){
+  S={scn:scn,app:app,learn:!!learn,tab:app==="sparrow"?"addresses":"txs",open:{},openTx:null,ext:{},known:{},sel:{},stage:"explore",dest:"",label:"",maxed:false,cc:false,
+     cmp:null,txStep:0,outs:SCN[scn].outs(),labels:JSON.parse(JSON.stringify(SCN[scn].labels)),note:"",decMsg:"",moved:0,away:0,fees:0,sends:0,practice:"",practNew:false,practN:0,shown:false,endKind:"",marked:false};
+}
+function T(){return SCN[S.scn].type}
+function A(){return APPS[S.app]}
+function recv(){return ADDRS[T()].recv}
+function chg(){return ADDRS[T()].chg}
+function addrText(k){var l=recv().concat(chg());for(var i=0;i<l.length;i++)if(l[i][0]===k)return l[i][1];return k}
+function outsAt(k){return S.outs.filter(function(x){return x.addr===k})}
+function spentFrom(k){return outsAt(k).some(function(x){return x.spentBy})}
+function balance(k){return outsAt(k).reduce(function(t,x){return t+(x.spentBy?0:x.v)},0)}
+function keyVisible(k){return T()==="p"?outsAt(k).length>0:spentFrom(k)}
+function coins(){return S.outs.filter(function(x){return !x.spentBy}).sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time)})}
+function total(){return coins().reduce(function(t,x){return t+x.v},0)}
+function exposedCoins(){return coins().filter(function(c){return keyVisible(c.addr)})}
+function selCoins(){return coins().filter(function(c){return S.sel[c.id]})}
+function selTotal(){return selCoins().reduce(function(t,c){return t+c.v},0)}
+function extraSel(){return T()==="q"?selCoins().filter(function(c){return !keyVisible(c.addr)}):[]}
+function unusedRecv(){return recv().filter(function(a){return outsAt(a[0]).length===0})}
+function nextAddr(){var u=unusedRecv();return u.length?u[0]:recv()[recv().length-1]}
+function labelOf(k){var x=outsAt(k)[0];if(!x)return"";var l=S.labels[x.tx]||"";return l+(k.charAt(0)==="c"&&l?" (change)":"")}
+function tag(k){
+  if(!outsAt(k).length)return'<span class="tag">sin usar</span>';
+  return keyVisible(k)?'<span class="tag hot">clave pública visible</span>':'<span class="tag cool">clave pública oculta</span>';
+}
+function showTag(k){return S.learn||S.known[k]}
+function explain(k){
+  var a=addrText(k),b=balance(k);
+  if(T()==="p")return a+" es Taproot: su clave pública quedó visible en cuanto recibió.";
+  if(spentFrom(k))return b>0?"Ya gastaste desde "+a+" (tiene un monto tachado) y todavía tiene saldo: su clave pública está visible y hay algo que mover.":"Ya gastaste desde "+a+", así que su clave pública está visible, pero está vacía: no hay nada que mover.";
+  return a+" solo ha recibido. Nunca gastaste desde ella, así que su clave pública sigue oculta.";
+}
+function full(short,trap){ /* dirección completa de ejemplo, en bloques de 4 */
+  var cs="qpzry9x8gf2tvdw0s3jn54khce6mua7l",p=short.split("…"),n=(short.charAt(3)==="p"?62:42)-p[0].length-p[1].length,seed=0,mid="",i;
+  for(i=0;i<short.length;i++)seed=(seed*31+short.charCodeAt(i))%2147483647;
+  for(i=0;i<n;i++){seed=(seed*48271)%2147483647;mid+=cs.charAt(seed%32)}
+  if(trap)mid=mid.slice(0,4)+cs.charAt((cs.indexOf(mid.charAt(4))+7)%32)+mid.slice(5);
+  return (p[0]+mid+p[1]).replace(/(.{4})/g,"$1 ").trim();
+}
+function destAddr(){return S.dest==="new"?nextAddr()[1]:S.dest==="acct"?OTHER_ACCT:S.dest==="tr"?TR_NEW:S.dest==="same"?sameAddr():""}
+function sameAddr(){var c=exposedCoins()[0]||coins()[0];return c?addrText(c.addr):""}
+function destOK(){return T()==="p"?S.dest==="acct":S.dest==="new"}
+function vsz(n){return Math.ceil(10.5+n*(T()==="p"?57.5:68)+31)} /* vbytes: cabecera + entradas + una salida bc1q */
+function fee(){return RATE*vsz(selCoins().length||1)}
+function needless(){return T()==="q"&&selTotal()>0&&!selCoins().some(function(c){return keyVisible(c.addr)})}
+function canCreate(){return selTotal()>fee()&&!needless()&&destOK()&&S.maxed&&(S.app!=="sparrow"||S.label.trim()!=="")}
+
+/* ---- guía ---- */
+function coach(){
+  var a=A(),n,msg,extra="";
+  if(S.stage==="explore"){n=1;msg=a.explore+" Cuando lo tengas claro, responde la pregunta de abajo.";if(S.note)extra=" "+S.note;}
+  else if(S.stage==="select"&&!(S.app!=="sparrow"&&selTotal()>0)){n=2;msg=(S.sends?"La primera transacción ya llegó. Ahora mueve el resto. ":"")+a.select;
+    if(!S.sends&&exposedCoins().length>1&&T()==="q")extra=" Con montos grandes, mueve primero la moneda más pequeña como prueba.";
+    if(extraSel().length)extra=" Marcaste una moneda de "+addrText(extraSel()[0].addr)+", una dirección desde la que nunca gastaste: no hace falta moverla.";}
+  else if(S.stage==="select"||S.stage==="send"){n=3;msg="Elige el destino"+(S.app==="sparrow"?", escribe una etiqueta":"")+" y pulsa <strong>"+a.max+"</strong>. Luego, <strong>"+a.create+"</strong>.";
+    if(extraSel().length)extra=" Ojo: marcaste una moneda de "+addrText(extraSel()[0].addr)+", una dirección desde la que nunca gastaste. No hace falta moverla.";}
+  else if(S.stage==="review"){n=4;msg="Compara la dirección de destino con la que muestra tu dispositivo de firma. Si no coinciden, no firmes.";}
+  else{n=5;msg="Terminaste este escenario. Abajo está el resumen de tu caso.";}
+  $("coach").innerHTML='<p><span class="step">Paso '+n+" de 5.</span> "+msg+extra+'</p><button class="btn" type="button" data-act="restart">Reiniciar</button>';
+}
+
+/* ---- vistas ---- */
+function addrRow(a,chain,i){
+  var k=a[0],rows=outsAt(k),open=!!S.open[k],bal=balance(k),kids="";
+  if(open){
+    if(!showTag(k))kids+='<tr class="ask"><td class="i1" colspan="2"><span>¿Crees que la clave pública de esta dirección ya está visible?</span> <button class="btn sm" type="button" data-act="pred" data-k="'+k+'" data-v="si">Sí</button> <button class="btn sm" type="button" data-act="pred" data-k="'+k+'" data-v="no">No</button></td><td class="opt"></td><td class="opt"></td></tr>';
+    rows.forEach(function(x){
+      kids+='<tr class="kid'+(x.spentBy?" spent":"")+'"><td class="i1">Received from output <span class="mono">'+x.tx+"..:"+x.n+"</span> on "+sd(x.date,x.time)+' <button class="linkbtn" type="button" data-act="seetx" data-tx="'+x.tx+'">diagrama</button></td><td class="opt"></td><td class="opt"></td><td class="val mono"><span class="val-text">'+btc(x.v)+"</span></td></tr>";
+      if(x.spentBy)kids+='<tr class="kid spent"><td class="i2">Spent by input <span class="mono">'+x.spentBy.tx+"..:"+x.spentBy.n+"</span> on "+sd(x.spentBy.date,x.spentBy.time)+' <button class="linkbtn" type="button" data-act="seetx" data-tx="'+x.spentBy.tx+'">diagrama</button></td><td class="opt"></td><td class="opt"></td><td class="val"></td></tr>';
+    });
+  }
+  var hot=showTag(k)&&keyVisible(k)&&bal>0;
+  var tw=rows.length?'<button class="tw" type="button" data-act="toggle" data-k="'+k+'" aria-expanded="'+open+'" aria-label="'+(open?"Contraer ":"Desplegar ")+a[1]+'">'+(open?"▾":"▸")+"</button>":'<span class="tw" aria-hidden="true"></span>';
+  return '<tr class="'+(hot?"hotrow":"")+'"><td title="m/8'+(T()==="p"?6:4)+"'/0'/0'/"+chain+"/"+i+'">'+tw+'<span class="mono">'+a[1]+"</span>"+(showTag(k)||!rows.length?" "+tag(k):"")+'</td><td class="opt wrapc">'+esc(labelOf(k))+'</td><td class="val mono opt">'+rows.length+'</td><td class="val mono">'+(rows.length?btc(bal):"")+"</td></tr>"+kids;
+}
+function addrGroup(title,list,chain){
+  return '<tr class="grp"><th scope="colgroup">'+title+'</th><td class="opt"></td><td class="opt"></td><td></td></tr><tr class="cols"><th scope="col">Address / Outpoints</th><th scope="col" class="opt">Label</th><th scope="col" class="val opt">Transactions</th><th scope="col" class="val">Value</th></tr>'+list.map(function(a,i){return addrRow(a,chain,i)}).join("");
+}
+function vAddresses(){
+  var aid=S.app==="sparrow"?"":'<p class="hint bad">Esta vista no existe en '+A().name+". Es una ayuda de esta guía para ver qué pasa con cada dirección.</p>";
+  return aid+'<div class="scroll"><table class="w"><tbody>'+addrGroup("Receive Addresses",recv(),0)+addrGroup("Change Addresses",chg(),1)+'</tbody></table></div><p class="hint muted">Monto tachado: moneda ya gastada. Sin flecha: dirección sin usar.'+(S.app==="sparrow"?" «Outpoints» es como Sparrow llama a las monedas de cada dirección.":"")+'</p>';
+}
+function coinRows(pick){
+  return coins().map(function(x){
+    var when=x.date+" "+x.time,dup=coins().filter(function(c){return c.addr===x.addr}).length>1;
+    var cells='<td class="mono opt">'+x.tx+"..:"+x.n+'</td><td><span class="mono">'+addrText(x.addr)+"</span>"+(dup?' <span class="dup" role="img" title="Duplicate address" aria-label="Duplicate address">!</span>':"")+(showTag(x.addr)?" "+tag(x.addr):"")+'</td><td class="opt wrapc">'+esc(labelOf(x.addr))+'</td><td class="val mono">'+btc(x.v)+"</td>";
+    if(!pick)return'<tr><td><span style="padding-left:28px">'+when+"</span></td>"+cells+"</tr>";
+    return '<tr class="'+(S.sel[x.id]?"sel":"")+'"><td><label style="display:flex;gap:8px;align-items:center;cursor:pointer;min-height:32px"><input type="checkbox" data-act="pick" data-id="'+x.id+'"'+(S.sel[x.id]?" checked":"")+' style="width:20px;height:20px;accent-color:var(--cool)"><span>'+when+"</span></label></td>"+cells+"</tr>"}).join("");
+}
+function coinTable(pick){
+  return '<div class="scroll"><table class="w"><thead><tr><th scope="col">Date</th><th scope="col" class="opt">Output</th><th scope="col">Address</th><th scope="col" class="opt">Label</th><th scope="col" class="val">Value</th></tr></thead><tbody>'+coinRows(pick)+"</tbody></table></div>";
+}
+function vCoins(){
+  var t=selTotal(),pick=S.stage!=="end"&&S.stage!=="review";
+  return '<h3>Unspent Transaction Outputs</h3><p class="hint mono">Balance: '+btc(total())+" BTC &nbsp;·&nbsp; UTXOs: "+coins().length+"</p>"+coinTable(pick)+
+    (pick?'<div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-act="all">Select All</button><button class="btn" type="button" data-act="clear">Clear</button><button class="btn primary" type="button" data-act="sendsel"'+(t?"":" disabled")+">Send Selected"+(t?" ("+btc(t)+" BTC)":"")+"</button></div>":"")+
+    '<p class="hint muted">El círculo con «!» es el aviso de Sparrow para una dirección que aparece en más de una moneda.</p>';
+}
+function destOptions(){
+  var n=nextAddr()[1],opt=function(v,t){return'<option value="'+v+'"'+(S.dest===v?" selected":"")+">"+t+"</option>"};
+  if(T()==="p")return opt("","Elige el destino")+opt("acct",OTHER_ACCT+" · tu cuenta SegWit nueva")+opt("new",n+" · siguiente dirección de esta cuenta")+opt("same",sameAddr()+" · la misma de antes");
+  return opt("","Elige el destino")+opt("new",n+" · siguiente dirección sin usar")+opt("tr",TR_NEW+" · dirección Taproot nueva")+opt("same",sameAddr()+" · la misma de antes");
+}
+function destHint(){
+  var m,c="hint";
+  if(!S.dest){m="Elige a dónde van las monedas.";c="hint muted"}
+  else if(destOK())m=T()==="p"?"Bien: una cuenta SegWit tuya. Allí la clave pública queda oculta hasta que gastes.":"Bien: es la siguiente dirección sin usar de tu pestaña Receive.";
+  else{c="hint bad";m=S.dest==="tr"?"En Taproot (bc1p) la clave pública se ve desde que recibes. Para reducir la exposición, elige bc1q.":S.dest==="same"?"Volver a la misma dirección no cambia nada: su clave pública ya está visible.":"Otra dirección bc1p de esta cuenta tendría la clave pública igual de visible."}
+  return'<p class="'+c+'" id="dest-hint">'+m+"</p>";
+}
+function vSend(){
+  var a=A(),t=selTotal(),sp=S.app==="sparrow",h="<h3>Send</h3>";
+  if(S.stage==="review")return vReview();
+  if(S.stage==="end"||!coins().length)return h+'<p class="hint">No queda nada por enviar en este escenario. Pulsa Reiniciar para repetirlo.</p>';
+  if(sp&&!t)h+='<p class="hint bad">No hay monedas seleccionadas. Ve a UTXOs, marca las monedas y pulsa Send Selected.</p>';
+  if(needless())h+='<p class="hint bad" id="needless">Ninguna de las monedas marcadas tiene la clave pública visible. Moverlas solo costaría comisión: no hace falta.</p>';
+  h+='<label class="fld">'+a.payto+'<select id="sim-dest" data-act="dest">'+destOptions()+"</select></label>"+destHint()+'<div class="row">';
+  if(sp)h+='<label class="fld">Label:<input id="sim-label" type="text" maxlength="40" placeholder="Por ejemplo: Consolidación" value="'+esc(S.label)+'"></label>';
+  h+='<label class="fld">'+a.amount+'<input id="sim-amount" class="mono" type="text" readonly value="'+(t?btc(S.maxed?t-fee():t):"")+'"></label><button class="btn'+(S.maxed?"":" primary")+'" type="button" data-act="max"'+(t?"":" disabled")+">"+a.max+"</button></div>";
+  if(!sp){
+    h+='<div class="row"><button class="btn" type="button" data-act="cc" aria-expanded="'+S.cc+'">'+a.cc+"</button>"+(t?'<span class="hint mono">'+selCoins().length+" monedas · "+btc(t)+" BTC</span>":'<span class="hint muted">Sin elegir monedas, la app escoge por ti.</span>')+"</div>";
+    if(S.cc)h+='<div class="ccbox"><h3>'+(S.app==="ledger"?"Coin Control":"Coin control")+"</h3>"+coinTable(true)+(S.app==="ledger"?'<div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-act="cc">Done</button></div>':"")+"</div>";
+  }
+  h+='<div class="row"><label class="fld">'+(sp?"Rate (sats/vB):":"Fee rate (sat/vB)")+'<input id="sim-fee" class="mono" type="text" readonly value="'+RATE+'"></label><button class="btn primary" type="button" id="sim-create" data-act="create"'+(canCreate()?"":" disabled")+">"+a.create+"</button></div>";
+  if(t)h+='<div class="ccbox"><h3>Así queda la transacción</h3>'+selDiagram()+"</div>";
+  return h+'<p class="hint muted">'+a.max+" envía todo lo seleccionado y descuenta la comisión, así no queda cambio. La comisión depende del tamaño en bytes: cada moneda que gastas suma unos "+(T()==="p"?58:68)+" vB.</p>";
+}
+function blocks(s){return'<span class="mono blocks">'+s+"</span>"}
+function vReview(){
+  var a=A(),list=selCoins(),t=selTotal(),d=destAddr(),c=S.cmp;
+  var h="<h3>"+(S.app==="sparrow"?"Transaction":"Review")+"</h3>"+selDiagram();
+  h+='<div class="cmp"><div class="scr"><span class="muted">En la app</span>'+blocks(full(d,false))+'</div><div class="scr dev"><span class="muted">En la pantalla de tu dispositivo</span>'+blocks(full(d,c.trap))+"</div></div>";
+  if(!c.ok)h+='<div class="row"><span><strong>¿Las dos direcciones coinciden?</strong></span><button class="btn" type="button" data-act="cmp" data-v="si">Coinciden</button><button class="btn" type="button" data-act="cmp" data-v="no">No coinciden</button></div>';
+  if(c.msg)h+='<p class="hint'+(c.good?"":" bad")+'" id="cmp-msg">'+c.msg+"</p>";
+  h+='<div class="row"><button class="btn primary" type="button" data-act="txnext"'+(c.ok?"":" disabled")+">"+a.steps[S.txStep]+'</button><button class="btn" type="button" data-act="cancel">Cancelar</button></div>';
+  return h;
+}
+function txList(){
+  var ids={},list=[];
+  S.outs.forEach(function(x){
+    if(!ids[x.tx]){ids[x.tx]={tx:x.tx,d:x.date,t:x.time,inn:[],out:[]};list.push(ids[x.tx])}
+    ids[x.tx].out.push(x);
+    if(x.spentBy){var s=x.spentBy;if(!ids[s.tx]){ids[s.tx]={tx:s.tx,d:s.date,t:s.time,inn:[],out:[]};list.push(ids[s.tx])}ids[s.tx].inn.push(x)}
+  });
+  list.sort(function(a,b){return (a.d+a.t).localeCompare(b.d+b.t)});
+  var bal=0;list.forEach(function(x){x.net=x.out.reduce(function(s,y){return s+y.v},0)-x.inn.reduce(function(s,y){return s+y.v},0);bal+=x.net;x.bal=bal});
+  return list.reverse();
+}
+function uniq(l){return l.filter(function(v,i){return l.indexOf(v)===i})}
+function box(p){return'<div class="tb '+p.role+(p.hi?" hi":"")+'"><span class="tl">'+p.label+'</span><span class="mono">'+p.addr+'</span><span class="mono">'+(p.v==null?"—":btc(p.v))+"</span></div>"}
+function diagram(ins,outs,note,midLabel){
+  var P=80,H=Math.max(ins.length,outs.length)*P-8,mid=H/2,w="",c;
+  function y(i,n){return (H-(n*P-8))/2+i*P+36}
+  function th(list){ /* grosor de cada banda, proporcional al monto */
+    var known=list.reduce(function(t,p){return t+(p.v||0)},0)||1,ws=list.map(function(p){return p.v==null?known*0.6:p.v}),tot=ws.reduce(function(a,b){return a+b},0);
+    return ws.map(function(x){return Math.max(2,x/tot*56)});
+  }
+  function band(x0,x1,yc,t,m0,cls){
+    var a=yc-t/2,b=yc+t/2,xm=(x0+x1)/2;
+    return '<path class="'+cls+'" d="M'+x0+" "+a+" C"+xm+" "+a+", "+xm+" "+m0+", "+x1+" "+m0+" L"+x1+" "+(m0+t)+" C"+xm+" "+(m0+t)+", "+xm+" "+b+", "+x0+" "+b+' Z"></path>';
+  }
+  var ti=th(ins),to=th(outs),si=ti.reduce(function(a,b){return a+b},0),so=to.reduce(function(a,b){return a+b},0),mh=Math.max(si,so);
+  c=mid-si/2;ins.forEach(function(p,i){w+=band(0,47,y(i,ins.length),ti[i],c,"b-"+p.role+(p.hi?" hi":""));c+=ti[i]});
+  c=mid-so/2;outs.forEach(function(p,i){w+=band(100,53,y(i,outs.length),to[i],c,"b-"+p.role+(p.hi?" hi":""));c+=to[i]});
+  return '<div class="txh"><span>Entradas (BTC)</span><span class="mono txm">'+(midLabel||"")+'</span><span>Salidas (BTC)</span></div><div class="txd"><div class="txcol">'+ins.map(box).join("")+'</div><svg class="txw" width="100%" height="'+H+'" viewBox="0 0 100 '+H+'" preserveAspectRatio="none" aria-hidden="true">'+w+'<rect class="b-node" x="47" y="'+(mid-mh/2)+'" width="6" height="'+mh+'"></rect></svg><div class="txcol">'+outs.map(box).join("")+"</div></div>"+(note?'<p class="hint mono eq">'+note+"</p>":"");
+}
+function ownIn(){return T()==="p"?"Clave pública ya visible":"Expone clave pública"}
+function txParts(x){
+  var ext=S.ext[x.tx]||(SCN[S.scn].ext||{})[x.tx]||[],ins=[],outs=[],si=0,so=0,spend=x.inn.length>0,used=x.out.map(function(y){return y.n}),nx=0,note;
+  x.inn.forEach(function(y){ins.push({role:"own",label:ownIn(),addr:addrText(y.addr),v:y.v});si+=y.v});
+  if(!spend)ins.push({role:"ext",label:"De otra billetera",addr:"monedas del remitente",v:null});
+  x.out.forEach(function(y){outs.push({n:y.n,role:"mine",label:!spend?"A ti":y.addr.charAt(0)==="c"?"Tu cambio":"A ti · nueva",addr:addrText(y.addr),v:y.v});so+=y.v});
+  ext.forEach(function(e){while(used.indexOf(nx)>=0)nx++;used.push(nx);outs.push({n:nx,role:e[2]==="acct"?"mine":"ext",label:e[2]==="acct"?"Tu cuenta SegWit":"Pago a otro",addr:e[0],v:e[1]});so+=e[1]});
+  if(!spend){while(used.indexOf(nx)>=0)nx++;outs.push({n:nx,role:"ext",label:"Otras salidas",addr:"no son tuyas",v:null})}
+  outs.sort(function(a,b){return a.n-b.n});
+  if(spend){var f=si-so;outs.push({role:"fee",label:"Comisión",addr:"a los mineros",v:f});note="Entradas "+btc(si)+" = salidas "+btc(so)+" + comisión "+btc(f)+". Cuadra."}
+  else note="Solo ves tu parte: recibiste "+btc(so)+" BTC. No se expuso ninguna clave pública tuya.";
+  return diagram(ins,outs,note);
+}
+function selDiagram(){
+  var list=selCoins(),t=selTotal(),f=fee(),d=destAddr();
+  var ins=list.map(function(c){return{role:"own",label:ownIn(),addr:addrText(c.addr),v:c.v}});
+  var outs=[{role:destOK()?"mine":"ext",label:!S.dest?"Sin destino":S.dest==="acct"?"Tu cuenta SegWit":S.dest==="new"&&T()==="q"?"A ti · nueva":S.dest==="same"?"La misma":"Taproot",addr:d||"elige destino",v:t-f},{role:"fee",label:"Comisión",addr:vsz(list.length)+" vB",v:f}];
+  return diagram(ins,outs,"Entradas "+btc(t)+" = salida "+btc(t-f)+" + comisión "+btc(f)+". Sin cambio.");
+}
+function vTxs(){
+  var a=A(),title=a.tabs[0][1]==="Account"?"Latest operations":a.tabs[0][1],list=txList(),sel=null;
+  if(S.openTx===null){var sp=list.filter(function(x){return x.inn.length})[0];S.openTx=(sp||list[0]).tx}
+  var rows=list.map(function(x){var open=S.openTx===x.tx;if(open)sel=x;
+    return'<tr class="'+(open?"sel":"")+'"><td><button class="tw" type="button" data-act="txo" data-tx="'+x.tx+'" aria-expanded="'+open+'" aria-label="'+(open?"Cerrar el diagrama del ":"Ver el diagrama del ")+x.d+'">'+(open?"▾":"▸")+"</button>"+x.d+" "+x.t+'</td><td class="wrapc opt">'+esc(S.labels[x.tx]||"")+'</td><td class="val mono">'+(x.net<0?"-":"")+btc(Math.abs(x.net))+'</td><td class="val mono opt">'+btc(x.bal)+"</td></tr>"}).join("");
+  return "<h3>"+title+'</h3><p class="hint mono">'+a.acct+" &nbsp;·&nbsp; "+btc(total())+' BTC</p><div class="scroll"><table class="w"><thead><tr><th scope="col">Date</th><th scope="col" class="opt">Label</th><th scope="col" class="val">Value</th><th scope="col" class="val opt">Balance</th></tr></thead><tbody>'+rows+"</tbody></table></div>"+
+    (sel?'<div class="ccbox" id="txdiag"><h3>'+esc(S.labels[sel.tx]||"Movimiento")+" · "+sel.d+" "+sel.t+"</h3>"+txParts(sel)+"</div>":'<p class="hint muted">Pulsa la flecha de un movimiento para ver su diagrama de entradas y salidas.</p>');
+}
+function vAudit(){
+  var rows=recv().concat(chg()).filter(function(a){return outsAt(a[0]).length}).map(function(a){
+    var k=a[0],b=balance(k),todo=keyVisible(k)&&b>0?(T()==="p"?"Tu decisión":"Mover"):"Nada";
+    return'<tr><th scope="row"><span class="mono">'+a[1]+'</span></th><td class="val mono opt">'+outsAt(k).length+'</td><td class="opt">'+(spentFrom(k)?"Sí":"No")+'</td><td class="val mono">'+btc(b)+"</td><td>"+tag(k)+"</td><td>"+todo+"</td></tr>"}).join("");
+  var rec=0,paid=0,fees=0,sx=SCN[S.scn].ext||{};
+  txList().forEach(function(x){if(!x.inn.length)rec+=x.net;else{var e=(S.ext[x.tx]||sx[x.tx]||[]).reduce(function(t,y){return t+y[1]},0);paid+=e;fees+=-x.net-e}});
+  var vis=exposedCoins().reduce(function(t,c){return t+c.v},0);
+  return '<div class="card decide" id="audit"><h3>Informe de la billetera</h3><div class="scroll"><table class="w"><thead><tr><th scope="col">Dirección</th><th scope="col" class="val opt">Pagos</th><th scope="col" class="opt">¿Gastó?</th><th scope="col" class="val">Saldo</th><th scope="col">Clave</th><th scope="col">Qué hacer</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="hint mono">Recibido '+btc(rec)+" − enviado "+btc(paid)+" − comisiones "+btc(fees)+" = saldo "+btc(total())+(rec-paid-fees===total()?". Cuadra.":". No cuadra.")+'</p><p class="hint">Con clave pública visible: <strong class="mono">'+btc(vis)+'</strong> BTC. Con clave pública oculta: <strong class="mono">'+btc(total()-vis)+'</strong> BTC.</p><p class="hint muted">«Clave pública oculta» supone que tu xpub sigue privada: quien la tenga puede calcular todas tus claves públicas.</p></div>';
+}
+function practOptions(){
+  var opts=[["new",nextAddr()[0]]],used=recv().filter(function(a){return outsAt(a[0]).length>0});
+  var vis=used.filter(function(a){return T()==="q"&&spentFrom(a[0])})[0],hid=used.filter(function(a){return !(T()==="q"&&spentFrom(a[0]))})[0];
+  if(hid)opts.push(["used",hid[0]]);if(vis)opts.push(["used",vis[0]]);
+  return opts;
+}
+function vReceive(){
+  var a=A(),n=nextAddr(),i=recv().indexOf(n),h="<h3>Receive</h3>";
+  if(S.app==="sparrow")h+='<div class="row"><label class="fld">Address:<input class="mono" id="sim-recv" type="text" readonly value="'+n[1]+'"></label><label class="fld">Derivation:<input class="mono" id="sim-deriv" type="text" readonly value="m/8'+(T()==="p"?6:4)+"'/0'/0'/0/"+i+'"></label><label class="fld">Last Used:<input id="sim-last" type="text" readonly value="Never"></label></div>';
+  else if(S.app==="trezor"){
+    h+=S.shown?'<label class="fld">Newest address<input class="mono" id="sim-recv" type="text" readonly value="'+n[1]+'"></label><p class="hint">Compárala con la que muestra la pantalla de tu Trezor antes de copiarla.</p>':'<div class="row"><button class="btn primary" type="button" data-act="show">Show full address</button></div>';
+    var hist=recv().filter(function(x){return outsAt(x[0]).length>0});
+    h+="<h3>Address history</h3>"+(hist.length?'<div class="scroll"><table class="w"><tbody>'+hist.map(function(x){return'<tr><td><span class="mono">'+x[1]+"</span>"+(showTag(x[0])?" "+tag(x[0]):"")+'</td><td class="val mono">'+outsAt(x[0]).length+(outsAt(x[0]).length===1?" pago":" pagos")+"</td></tr>"}).join("")+"</tbody></table></div>":'<p class="hint muted">Todavía no has usado ninguna dirección.</p>');
+  }else h+='<label class="fld">Address<input class="mono" id="sim-recv" type="text" readonly value="'+n[1]+'"></label><p class="hint">Pulsa Verify y comprueba que es la misma dirección que muestra tu dispositivo.</p>';
+  if(!unusedRecv().length)return h+'<p class="hint muted">Ya usaste todas las direcciones de este ejemplo. Pulsa Reiniciar para practicar otra vez.</p>';
+  h+='<div class="ccbox"><h3>Práctica: te van a pagar 0.01 BTC</h3><p class="hint">¿Qué dirección le das a quien te paga?</p><div class="row">'+practOptions().map(function(p,ix){return'<button class="btn" type="button" data-act="pract" data-k="'+p[1]+'" data-kind="'+p[0]+'"><span class="mono">'+addrText(p[1])+"</span> · "+(p[0]==="new"?"la que te propone la app":"una que ya usaste")+"</button>"}).join("")+"</div>"+(S.practice?'<p class="hint'+(S.practGood?"":" bad")+'" id="pract-msg">'+S.practice+"</p>":"")+"</div>";
+  return h;
+}
+function vDetails(){
+  var a=A(),ty=T()==="p"?"Taproot (P2TR)":(S.app==="sparrow"?"Native Segwit (P2WPKH)":S.app==="trezor"?"SegWit":"Native SegWit");
+  return "<h3>"+(S.app==="sparrow"?"Settings":S.app==="trezor"?"Details":"Settings")+'</h3><div class="row"><label class="fld">'+(S.app==="sparrow"?"Script Type:":"Tipo de cuenta")+'<input id="sim-scr" type="text" readonly value="'+ty+'"></label><label class="fld">'+(S.app==="sparrow"?"Descriptor:":"Clave pública de la cuenta (xpub)")+'<input class="mono" id="sim-desc" type="text" readonly value="'+(S.app==="sparrow"?(T()==="p"?"tr":"wpkh")+"([5c9e228d/8"+(T()==="p"?6:4)+"'/0'/0']xpub6CatW…/&lt;0;1&gt;/*)":"xpub6CatW…k9Qe")+'"></label></div><p class="hint muted">Con la xpub se ven todas tus direcciones y tu saldo. Guárdala, pero no la compartas ni la pegues en páginas web.'+(S.app==="sparrow"?" Para exportar el archivo de la billetera: File, Export Wallet, Output Descriptor.":"")+' Mira cómo son en <a href="#conceptos" data-go="4">Conceptos</a>.</p>'+
+    '<p class="hint muted">'+(S.app==="trezor"?"En Trezor Suite, la cuenta de Bitcoin por defecto es SegWit (bc1q). Taproot, Legacy SegWit y Legacy son cuentas aparte.":S.app==="ledger"?"En Ledger Wallet, la cuenta por defecto es Native SegWit (bc1q). Los otros tipos aparecen al activar «Show all address types» cuando agregas una cuenta.":"")+"</p>";
+}
+function vUnder(){
+  var h="";
+  if(S.stage==="explore"){
+    h='<div class="card decide"><h3>¿Qué harías con esta billetera?</h3><p class="hint">'+SCN[S.scn].intro+'</p><div class="row"><button class="btn" type="button" data-act="decide" data-v="none">Nada: no hay nada que mover</button><button class="btn" type="button" data-act="decide" data-v="move">Mover monedas a una dirección nueva</button></div>'+(S.decMsg?'<p class="hint bad" id="dec-msg">'+S.decMsg+"</p>":"")+"</div>";
+  }else if(S.stage==="end"){
+    var k=S.endKind,txt;
+    if(k==="none")txt=SCN[S.scn].endNone;
+    else if(k==="tr-moved")txt="Moviste "+btc(S.away)+" BTC a tu cuenta SegWit y pagaste "+btc(S.fees)+" BTC de comisión. Allí la clave pública vuelve a estar oculta hasta que gastes.";
+    else txt="Moviste "+btc(S.moved)+" BTC a "+(S.sends>1?"direcciones cuyas claves públicas":"una dirección cuya clave pública")+" nadie ha visto, en "+S.sends+(S.sends>1?" transacciones":" transacción")+". Pagaste "+btc(S.fees)+" BTC de comisión. Recuerda: esto no mejoró tu privacidad. Cualquiera puede seguir las monedas de la dirección vieja a la nueva.";
+    h='<div class="card decide end"><h3>En tu caso</h3><p>'+txt+"</p>"+(S.practNew?"<p>Además practicaste recibir en una dirección nueva. Ese es el hábito que más protege a quien empieza.</p>":'<p class="muted">Siguiente paso: abre Receive y practica qué dirección dar la próxima vez que te paguen.</p>')+
+      '<div class="row"><button class="btn primary" type="button" data-act="mark"'+(S.marked?" disabled":"")+">"+(S.marked?"Marcado en tu lista de pasos":"Marcar en mi lista de pasos")+'</button><button class="btn" type="button" data-act="goto" data-t="receive">Practicar cómo recibir</button><button class="btn" type="button" data-act="restart">Repetir</button></div></div>';
+  }
+  return h;
+}
+function chunk(x,n){var r=[];for(var i=0;i<x.length;i+=n)r.push(x.slice(i,i+n));return r.join(" ")}
+function fakeStr(seed,len,cs){var x="",v=seed;for(var i=0;i<len;i++){v=(v*48271)%2147483647;x+=cs.charAt(v%cs.length)}return x}
+var B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz",XPUB="xpub6C"+fakeStr(97,105,B58);
+function exampleTag(){return'<span class="pill cool">Ejemplo inventado</span>'}
+function glossVisual(i){
+  var other={role:"ext",label:"De otra billetera",addr:"monedas del remitente",v:null};
+  if(i===0)return diagram([other],[{role:"mine",label:"Tu moneda (UTXO)",addr:"bc1q7…j9w3",v:5e7,hi:true},{role:"ext",label:"Otra salida",addr:"no es tuya",v:3e7}],"La salida que llega a tu dirección y sigue sin gastar es una moneda tuya.");
+  if(i===1)return diagram([{role:"own",label:"Tu moneda",addr:"bc1q7…j9w3",v:4e7}],[{role:"ext",label:"Pago a otro",addr:"bc1qd3x…u7pa",v:15e6},{role:"mine",label:"Tu cambio",addr:"bc1qh6…u0pc",v:24998590,hi:true},{role:"fee",label:"Comisión",addr:"a los mineros",v:1410}],"La moneda de 0.40 se gasta entera: 0.15 van al pago, 0.24998590 vuelven a ti y 0.00001410 son la comisión.");
+  if(i===2){
+    var rows=[[1,141],[2,209],[5,413]].map(function(r){return"<tr><td>"+r[0]+(r[0]===1?" moneda":" monedas")+'</td><td class="val mono">'+r[1]+' vB</td><td class="val mono">'+(r[1]*12).toLocaleString("en-US")+" sats</td></tr>"}).join("");
+    return '<div class="feebar"><div><span class="muted">Tamaño</span><strong class="mono">209 vB</strong></div><div><span class="muted">Tasa</span><strong class="mono">12 sat/vB</strong></div><div><span class="muted">Comisión</span><strong class="mono">2,508 sats</strong></div></div>'+
+      diagram([{role:"own",label:"Tu moneda 1",addr:"bc1qk4…t2xe",v:3e6},{role:"own",label:"Tu moneda 2",addr:"bc1qx9…d4ke",v:15e5}],[{role:"ext",label:"Pago a otro",addr:"bc1qd3x…u7pa",v:4e6},{role:"mine",label:"Tu cambio",addr:"bc1qa7…k5vd",v:497492},{role:"fee",label:"Comisión",addr:"209 vB × 12 sat/vB",v:2508,hi:true}],"Entradas 0.04500000 = salidas 0.04497492 + comisión 0.00002508.","209 vB")+
+      '<h3>El mismo pago de 0.04 BTC a 12 sat/vB</h3><div class="scroll"><table class="w"><thead><tr><th scope="col">Si gastas</th><th scope="col" class="val">Tamaño</th><th scope="col" class="val">Comisión</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="hint muted">Enviar 0.001 BTC o 10 BTC con las mismas monedas cuesta lo mismo. La tasa sube y baja según la demanda: consúltala en <a href="https://mempool.space">mempool.space</a> antes de enviar. '+exampleTag()+"</p>";
+  }
+  if(i===3)return '<div class="cmp"><div class="scr"><span class="muted">Dirección bc1q que solo ha recibido. En la cadena está:</span><span class="mono blocks">0014 9a1c 7e3f 52b0 d84a 61c9 0f2e 4b77 a3d5 1c86</span><span>Un código de tipo («0014») y el <strong>hash</strong> de la clave pública. La clave no aparece.</span></div><div class="scr"><span class="muted">Cuando gastas desde ella, la transacción incluye:</span><span class="mono blocks">firma: 3044 0220 5f1a … 01<br>clave pública: 03b7 e2c9 41d8 6a0f … c2d1</span><span>La clave pública (33 bytes) queda en la cadena para siempre.</span></div></div><p class="hint muted">En una dirección bc1p (Taproot), una clave pública de 32 bytes ya está en la salida desde que recibes. '+exampleTag()+"</p>";
+  if(i===4){
+    var addrs=[["0/0","bc1q7…j9w3"],["0/1","bc1qk4…t2xe"],["0/2","bc1qm3…p8ha"],["1/0","bc1qh6…u0pc"]];
+    return '<div class="scr"><span class="muted">Así se ve una xpub '+exampleTag()+'</span><span class="mono blocks">'+chunk(XPUB,4)+'</span><span class="muted">111 caracteres. En cuentas SegWit algunas apps la muestran como zpub: la misma clave con otro prefijo.</span></div>'+
+      '<div class="xflow"><div class="tb mine"><span class="tl">xpub de tu cuenta</span><span class="mono">xpub6C…'+XPUB.slice(-4)+'</span></div><svg class="txw" width="100%" height="152" viewBox="0 0 100 152" preserveAspectRatio="none" aria-hidden="true">'+addrs.map(function(a,j){var y=19+j*38;return'<path d="M0 76 C50 76, 50 '+y+", 100 "+y+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path>'}).join("")+'</svg><div class="txcol">'+addrs.map(function(a){return'<div class="tb sm"><span class="tl">'+(a[0].charAt(0)==="0"?"Recibir":"Cambio")+" "+a[0]+'</span><span class="mono">'+a[1]+"</span></div>"}).join("")+'</div></div>'+
+      '<div class="mini"><div><strong>Con tu xpub, alguien puede</strong><span>Calcular todas tus direcciones, ver tu saldo y tu historial, y conocer tus claves públicas antes de que gastes.</span></div><div><strong>No puede</strong><span>Gastar ni firmar nada. Para eso hacen falta tu semilla o tus claves privadas.</span></div></div>';
+  }
+  if(i===5){
+    var d="wpkh([5c9e228d/84h/0h/0h]"+XPUB+"/<0;1>/*)";
+    return '<div class="scr"><span class="muted">Archivo que exporta Sparrow con File › Export Wallet › Output Descriptor '+exampleTag()+'</span><pre class="mono file"># Receive and change descriptor:\n'+esc(d)+"#8x4km2qa\n\n# Receive descriptor:\n"+esc(d.replace("<0;1>","0"))+"#ty6r0hwe\n\n# Change descriptor:\n"+esc(d.replace("<0;1>","1"))+'#3vqnk5dz</pre></div>'+
+      '<div class="scroll"><table class="w"><thead><tr><th scope="col">Parte</th><th scope="col">Qué significa</th></tr></thead><tbody>'+
+      '<tr><td class="mono">wpkh(…)</td><td class="wrapc">Tipo de dirección: SegWit nativo, bc1q. Taproot sería tr(…).</td></tr>'+
+      '<tr><td class="mono">5c9e228d</td><td class="wrapc">Huella de la semilla que firma.</td></tr>'+
+      '<tr><td class="mono">84h/0h/0h</td><td class="wrapc">Ruta de derivación: estándar SegWit nativo, red Bitcoin, cuenta 0.</td></tr>'+
+      '<tr><td class="mono">xpub6C…</td><td class="wrapc">La xpub de la cuenta: de ella salen todas las direcciones.</td></tr>'+
+      '<tr><td class="mono">&lt;0;1&gt;/*</td><td class="wrapc">0 son las direcciones para recibir y 1 las de cambio.</td></tr>'+
+      '<tr><td class="mono">#8x4km2qa</td><td class="wrapc">Suma de control: detecta errores al copiar.</td></tr></tbody></table></div>'+
+      '<p class="hint">En multifirma, el archivo lista todas las xpubs y cuántas firmas hacen falta, por ejemplo <span class="mono">wsh(sortedmulti(2,[…]xpubA,[…]xpubB,[…]xpubC))</span>. Sin él, tener las semillas no basta para restaurar.</p><p class="hint muted">No contiene la semilla ni las claves privadas, así que no sirve para gastar. Pero revela todas tus direcciones y saldos: guárdalo cifrado o fuera de línea, nunca en un correo ni en una nube sin cifrar.</p>';
+  }
+  return"";
+}
+var G=0;
+function renderGloss(){
+  $("gloss").innerHTML='<div class="gtabs" role="group" aria-label="Conceptos">'+GLOSS.map(function(g,i){return'<button class="btn sm" type="button" data-gi="'+i+'" aria-pressed="'+(G===i)+'">'+g[0]+"</button>"}).join("")+'</div><div class="card gcard"><h3>'+GLOSS[G][0]+'</h3><p id="gloss-text">'+GLOSS[G][1]+'</p><div id="gloss-diag">'+glossVisual(G)+"</div></div>";
+}
+
+function render(){
+  var a=A();
+  if(!a.tabs.some(function(t){return t[0]===S.tab})){S.tab="send";S.cc=true}
+  $("wtabs").innerHTML=a.tabs.map(function(t){return'<button type="button" data-act="tab" data-t="'+t[0]+'" aria-current="'+(S.tab===t[0])+'">'+t[1]+"</button>"}).join("");
+  $("wbody").innerHTML=S.tab==="addresses"?vAddresses():S.tab==="coins"?vCoins():S.tab==="send"?vSend():S.tab==="txs"?vTxs():S.tab==="receive"?vReceive():vDetails();
+  $("sim-under").innerHTML=vUnder()+(S.learn||S.stage==="end"?vAudit():"");coach();
+}
+function refreshSend(){var c=$("sim-create");if(c)c.disabled=!canCreate()}
+function startReview(){S.stage="review";S.tab="send";S.txStep=0;S.cmp={trap:(typeof window.__trap==="boolean")?window.__trap:Math.random()<0.5,ok:false,msg:"",good:false}}
+function broadcast(){
+  var list=selCoins(),f=fee(),amt=selTotal()-f,tx=SENDTX[S.sends%SENDTX.length],lab=S.label.trim()||"Consolidación";
+  list.forEach(function(x,i){x.spentBy={tx:tx,n:i,date:TODAY,time:NOW}});
+  S.labels[tx]=lab;S.fees+=f;S.sends++;S.openTx=tx;
+  if(S.dest==="new"){S.outs.push(o(tx,0,nextAddr()[0],amt,TODAY,NOW));S.moved+=amt}else{S.away+=amt;S.ext[tx]=[[OTHER_ACCT,amt,"acct"]]}
+  S.sel={};S.maxed=false;S.dest="";S.label="";S.cc=false;S.cmp=null;
+  if(T()==="q"&&exposedCoins().length){S.stage="select";S.tab=S.app==="sparrow"?"coins":"send"}
+  else{S.stage="end";S.endKind=T()==="p"?"tr-moved":"moved";S.tab=S.app==="sparrow"?"addresses":"txs"}
+}
+function decide(v){
+  var exp=exposedCoins().length>0;S.decMsg="";
+  if(T()==="p"){if(v==="none"){S.stage="end";S.endKind="none"}else{S.stage="select";S.tab=S.app==="sparrow"?"coins":"send";S.cc=S.app!=="sparrow"}return}
+  if(v==="none"){if(!exp){S.stage="end";S.endKind="none"}else S.decMsg="Mira otra vez. Hay una dirección desde la que ya gastaste y que todavía tiene saldo: su clave pública está visible y conviene mover esas monedas."}
+  else{if(exp){S.stage="select";S.tab=S.app==="sparrow"?"coins":"send";S.cc=S.app!=="sparrow"}else S.decMsg="Aquí no hay nada que mover. No gastaste desde ninguna dirección que tenga saldo, así que todas las claves públicas siguen ocultas. Mover monedas solo te costaría comisión y un riesgo innecesario."}
+}
+function practice(k,kind){
+  var tx=PRACT[S.practN%PRACT.length],a=addrText(k),was=T()==="q"&&spentFrom(k);S.practN++;
+  S.outs.push(o(tx,0,k,1e6,TODAY,NOW));S.labels[tx]="Pago de práctica";S.practGood=kind==="new";
+  if(kind==="new"){S.practNew=true;S.practice="Bien. "+a+" era nueva: nadie puede enlazar este pago con los anteriores"+(T()==="p"?".":" y su clave pública sigue oculta.")}
+  else if(was)S.practice="El pago llegó, pero ya habías gastado desde "+a+": su clave pública está visible, así que esta moneda nació expuesta. Ahora sí hay algo que mover.";
+  else S.practice="El pago llegó, pero ahora dos pagos están enlazados en "+a+" a la vista de cualquiera."+(T()==="p"?"":" Su clave pública sigue oculta porque nunca gastaste desde ella.");
+  if(S.stage==="end"&&T()==="q"&&exposedCoins().length){S.stage="explore";S.note="La práctica cambió tu billetera: vuelve a decidir."}
+}
+function markChecklist(){
+  var ids=["c1"];if(S.sends)ids.push("c2");if(S.practNew)ids.push("c3");
+  ids.forEach(function(id){$(id).checked=true});saveCl();countCl();S.marked=true;
+}
+$("simulador").addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]");if(!el)return;var act=el.getAttribute("data-act"),k=el.getAttribute("data-k"),v=el.getAttribute("data-v");
+  if(act==="restart"){load(S.scn,S.app,S.learn);render();return}
+  if(act==="tab"||act==="goto"){S.tab=el.getAttribute("data-t")}
+  else if(act==="toggle"){S.open[k]=!S.open[k]}
+  else if(act==="txo"||act==="seetx"){var id=el.getAttribute("data-tx");if(act==="seetx"){S.tab="txs";S.openTx=id}else S.openTx=S.openTx===id?"":id}
+  else if(act==="pred"){var vis=keyVisible(k);S.known[k]=true;S.note=((v==="si")===vis?"Correcto. ":"No exactamente. ")+explain(k)}
+  else if(act==="all"){coins().forEach(function(c){S.sel[c.id]=true});S.maxed=false}
+  else if(act==="clear"){S.sel={};S.maxed=false}
+  else if(act==="sendsel"){S.tab="send";if(S.stage==="explore"||S.stage==="select")S.stage="send"}
+  else if(act==="cc"){S.cc=!S.cc}
+  else if(act==="max"){S.maxed=true}
+  else if(act==="show"){S.shown=true}
+  else if(act==="create"){if(!canCreate())return;startReview()}
+  else if(act==="cancel"){S.stage=S.app==="sparrow"?"send":"select";S.cmp=null}
+  else if(act==="cmp"){var c=S.cmp;
+    if(c.trap){c.good=v==="no";c.msg=v==="no"?"Bien visto: no coincidían. En la vida real, cancela y revisa tu computadora. Aquí las generamos de nuevo: compara otra vez.":"No coincidían: cambiaba una letra del tercer bloque. Un programa malicioso puede cambiar la dirección en tu pantalla; por eso vale la del dispositivo. Compara otra vez.";c.trap=false}
+    else if(v==="si"){c.ok=true;c.good=true;c.msg="Coinciden. Ya puedes firmar."}
+    else{c.good=false;c.msg="Sí coinciden. Compara bloque por bloque."}}
+  else if(act==="txnext"){if(!S.cmp||!S.cmp.ok)return;if(S.txStep<A().steps.length-1)S.txStep++;else broadcast()}
+  else if(act==="decide"){decide(v)}
+  else if(act==="pract"){practice(k,el.getAttribute("data-kind"))}
+  else if(act==="mark"){markChecklist()}
+  else return;
+  render();
+  var sel=act==="tab"?'[data-act="tab"][data-t="'+S.tab+'"]':act==="toggle"?'[data-act="toggle"][data-k="'+k+'"]':act==="txo"?'[data-tx="'+el.getAttribute("data-tx")+'"]':"";
+  if(sel){var again=$("simulador").querySelector(sel);if(again)again.focus()}
+});
+$("simulador").addEventListener("change",function(e){
+  var el=e.target,act=el.getAttribute("data-act");
+  if(el.id==="sim-scn"){load(el.value,S.app,S.learn);render()}
+  else if(el.id==="sim-app"){S.app=el.value;if(S.stage==="explore")S.tab=S.app==="sparrow"?"addresses":"txs";if(S.stage==="send"&&S.app!=="sparrow")S.stage="select";if(S.stage==="review"){S.txStep=0}render()}
+  else if(el.id==="sim-learn"){S.learn=el.checked;render()}
+  else if(act==="pick"){var id=el.getAttribute("data-id");if(el.checked)S.sel[id]=true;else delete S.sel[id];S.maxed=false;render();var f=$("simulador").querySelector('[data-id="'+id+'"]');if(f)f.focus()}
+  else if(act==="dest"){S.dest=el.value;var h=$("dest-hint");if(h)h.outerHTML=destHint();refreshSend()}
+});
+$("simulador").addEventListener("input",function(e){if(e.target.id==="sim-label"){S.label=e.target.value;refreshSend()}});
+
+$("conceptos").addEventListener("click",function(e){var b=e.target.closest("[data-gi]");if(!b)return;G=parseInt(b.getAttribute("data-gi"),10);renderGloss();var f=$("conceptos").querySelector('[data-gi="'+G+'"]');if(f)f.focus()});
+document.addEventListener("click",function(e){var a=e.target.closest("[data-go]");if(a){G=parseInt(a.getAttribute("data-go"),10);renderGloss()}});
+/* ---------- 3. Checklist ---------- */
+var KEY="chequeo-cuantico-v1",IDS=["c1","c2","c3","c4","c5","c6","c7","c8","c9"];
+function loadCl(){try{var d=JSON.parse(localStorage.getItem(KEY)||"{}");IDS.forEach(function(id){$(id).checked=!!d[id]})}catch(err){}}
+function saveCl(){var d={};IDS.forEach(function(id){d[id]=$(id).checked});try{localStorage.setItem(KEY,JSON.stringify(d))}catch(err){}}
+function countCl(){var n=IDS.filter(function(id){return $(id).checked}).length;$("cl-count").textContent=n+" de "+IDS.length;$("cl-bar").style.width=(100*n/IDS.length)+"%"}
+$("checklist").addEventListener("change",function(){saveCl();countCl()});
+$("cl-reset").addEventListener("click",function(){IDS.forEach(function(id){$(id).checked=false});saveCl();countCl()});
+
+load("exchange","sparrow",false);render();renderGloss();renderDx();loadCl();countCl();
+})();
+</script>
+</body>
+</html>
